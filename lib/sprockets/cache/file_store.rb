@@ -68,8 +68,12 @@ module Sprockets
           end
         end
 
-        if value
-          FileUtils.touch(path)
+        unless value.nil?
+          begin
+            File.utime(nil, nil, path)
+          rescue Errno::ENOENT
+            # Another cache user may have removed the file after it was read.
+          end
           value
         end
       end
@@ -102,8 +106,12 @@ module Sprockets
             Zlib::MAX_MEM_LEVEL,
             Zlib::DEFAULT_STRATEGY
           )
-          deflater << marshaled
-          raw = deflater.finish
+          begin
+            deflater << marshaled
+            raw = deflater.finish
+          ensure
+            deflater.close
+          end
         else
           raw = marshaled
         end
@@ -143,6 +151,7 @@ module Sprockets
           root_dirs = Dir.entries(@root).reject { |f| (EXCLUDED_DIRS + GITKEEP_FILES).include?(f) }
           FileUtils.rm_r(root_dirs.collect{ |f| File.join(@root, f) })
         end
+        @size = 0
         true
       end
 

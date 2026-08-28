@@ -115,7 +115,7 @@ module Sprockets
     def get(key, local = false)
       expanded_key = expand_key(key)
 
-      if local && value = @fetch_cache.get(expanded_key)
+      if local && !(value = @fetch_cache.get(expanded_key)).nil?
         return value
       end
 
@@ -154,7 +154,7 @@ module Sprockets
     #
     # Returns truthy on success, potentially raises exception on failure
     def clear(options=nil)
-      @cache_wrapper.clear
+      @cache_wrapper.clear(options)
       @fetch_cache.clear
     end
 
@@ -194,11 +194,8 @@ module Sprockets
       end
 
       def get_cache_wrapper(cache)
-        if cache.is_a?(Cache)
-          cache
-
-        # `Cache#get(key)` for Memcache
-        elsif cache.respond_to?(:get)
+        # `Cache#get(key)` for Memcache and other Cache instances
+        if cache.respond_to?(:get)
           GetWrapper.new(cache)
 
         # `Cache#[key]` so `Hash` can be used
