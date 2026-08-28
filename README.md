@@ -726,3 +726,17 @@ Please see the [CHANGELOG](https://github.com/rails/sprockets/tree/master/CHANGE
 
 ## License
 Sprockets is released under the [MIT License](MIT-LICENSE).
+
+Asset filenames containing `?` and query values containing `&` are escaped as components, preserving existing plus, slash and percent handling.
+
+Inserting a pipeline leaves the caller path unchanged and accepts frozen paths.
+
+Index source map column offsets apply only to the first generated line of each section, while line offsets apply to all lines.
+
+Nested index source maps aggregate the decoded section source/name lists instead of requiring these fields on index containers.
+
+Source map concatenation preserves both inputs so repeated concatenation retains the same line offsets.
+
+An unterminated VLQ value raises ArgumentError instead of silently returning a partial decoded result.
+
+Environment wrappers and linked-asset enumeration forward keyword options, including deferred enumerators. Base#find_asset! additionally needs the existing correction in PR #792.

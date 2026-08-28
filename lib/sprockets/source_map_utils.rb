@@ -72,12 +72,16 @@ module Sprockets
     # Returns a new source map hash.
     def concat_source_maps(a, b)
       return a || b unless a && b
-      a = make_index_map(a)
+      a = make_index_map(a).dup
+      a["sections"] = a["sections"].dup
       b = make_index_map(b)
 
       offset = 0
       if a["sections"].count != 0 && !a["sections"].last["map"]["mappings"].empty?
-        last_line_count = a["sections"].last["map"].delete("x_sprockets_linecount")
+        last_section = a["sections"].last.dup
+        last_section["map"] = last_section["map"].dup
+        a["sections"][-1] = last_section
+        last_line_count = last_section["map"].delete("x_sprockets_linecount")
         offset += last_line_count || 1
 
         last_offset = a["sections"].last["offset"]["line"]
@@ -195,12 +199,13 @@ module Sprockets
       mappings, sources, names = [], [], []
       if map["sections"]
         map["sections"].each do |s|
-          mappings += decode_source_map(s["map"])[:mappings].each do |m|
+          section = decode_source_map(s["map"])
+          mappings += section[:mappings].each do |m|
+            m[:generated][1] += s["offset"]["column"] if m[:generated][0] == 1
             m[:generated][0] += s["offset"]["line"]
-            m[:generated][1] += s["offset"]["column"]
           end
-          sources |= s["map"]["sources"]
-          names   |= s["map"]["names"]
+          sources |= section[:sources]
+          names   |= section[:names]
         end
       else
         mappings = decode_vlq_mappings(map["mappings"], sources: map["sources"], names: map["names"])
@@ -446,6 +451,7 @@ module Sprockets
         end
         i += 1
       end
+      raise ArgumentError unless shift.zero?
       result
     end
 

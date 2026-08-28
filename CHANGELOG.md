@@ -1,5 +1,19 @@
 **Master**
 
+- Forward keywords through environment and linked asset lookups. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Reject unterminated source map VLQ values. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Preserve input maps when concatenating source maps. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Decode source and name lists from nested index maps. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Apply source map section columns only to their first line. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Preserve caller paths when inserting a pipeline. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Escape URI delimiters inside asset paths and query values. [Oskar Eichler](https://github.com/OskarEichler)
+
 - Preserve false values in file and local caches. [Oskar Eichler](https://github.com/OskarEichler)
 - Forward cache clear options to the backend. [Oskar Eichler](https://github.com/OskarEichler)
 - Reset file cache size accounting after clear. [Oskar Eichler](https://github.com/OskarEichler)
