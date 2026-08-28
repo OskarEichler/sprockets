@@ -1,5 +1,7 @@
 **Master**
 
+- Preserve cached asset ownership while expanding paths. [Oskar Eichler](https://github.com/OskarEichler)
+
 - Forward keywords through environment and linked asset lookups. [Oskar Eichler](https://github.com/OskarEichler)
 
 - Reject unterminated source map VLQ values. [Oskar Eichler](https://github.com/OskarEichler)

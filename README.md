@@ -740,3 +740,5 @@ Source map concatenation preserves both inputs so repeated concatenation retains
 An unterminated VLQ value raises ArgumentError instead of silently returning a partial decoded result.
 
 Environment wrappers and linked-asset enumeration forward keyword options, including deferred enumerators. Base#find_asset! additionally needs the existing correction in PR #792.
+
+Loading a cached asset expands its paths on a copy, preserving reusable cache entries across application roots.
