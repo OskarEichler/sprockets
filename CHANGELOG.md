@@ -1,5 +1,6 @@
 **Master**
 
+- Forward keywords through environment and linked asset lookups. [Oskar Eichler](https://github.com/OskarEichler)
 - Escape URI delimiters inside asset paths and query values. [Oskar Eichler](https://github.com/OskarEichler)
 - Preserve false values in file and local caches. [Oskar Eichler](https://github.com/OskarEichler)
 - Forward cache clear options to the backend. [Oskar Eichler](https://github.com/OskarEichler)
