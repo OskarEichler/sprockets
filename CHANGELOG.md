@@ -1,5 +1,6 @@
 **Master**
 
+- Escape URI delimiters inside asset paths and query values. [Oskar Eichler](https://github.com/OskarEichler)
 - Preserve false values in file and local caches. [Oskar Eichler](https://github.com/OskarEichler)
 - Forward cache clear options to the backend. [Oskar Eichler](https://github.com/OskarEichler)
 - Reset file cache size accounting after clear. [Oskar Eichler](https://github.com/OskarEichler)
