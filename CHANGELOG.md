@@ -1,7 +1,36 @@
 **Master**
 
+- Handle conditional ETag lists and ignore representations with zero quality. [Oskar Eichler](https://github.com/OskarEichler)
+- Resolve exact fingerprinted filenames before falling back to the logical asset name. [Felix Livni](https://github.com/flivni)
+- Defer file-cache sorting until eviction is required and correct size accounting when replacing entries. [Oskar Eichler](https://github.com/OskarEichler)
+- Close gzip writers after source conversion errors. [Oskar Eichler](https://github.com/OskarEichler)
+- Include the JST namespace in processor cache keys. [Oskar Eichler](https://github.com/OskarEichler)
+- Include allowed methods in 405 responses. [Oskar Eichler](https://github.com/OskarEichler)
+- Preserve caller compressor options and remove obsolete custom wrappers. [Oskar Eichler](https://github.com/OskarEichler)
+- Preserve literal plus signs when decoding asset request paths. [Oskar Eichler](https://github.com/OskarEichler)
+- Preserve source maps while generating map assets and resolve nested leaf sources. [Oskar Eichler](https://github.com/OskarEichler)
+- Support nested index maps when concatenating source maps. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Preserve existing source maps when adding line counts. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Count default source-map lines without allocating every source line. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Preserve cached asset ownership while expanding paths. [Oskar Eichler](https://github.com/OskarEichler)
+
 - Forward keywords through environment and linked asset lookups. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Reject unterminated source map VLQ values. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Preserve input maps when concatenating source maps. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Decode source and name lists from nested index maps. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Apply source map section columns only to their first line. [Oskar Eichler](https://github.com/OskarEichler)
+
+- Preserve caller paths when inserting a pipeline. [Oskar Eichler](https://github.com/OskarEichler)
+
 - Escape URI delimiters inside asset paths and query values. [Oskar Eichler](https://github.com/OskarEichler)
+
 - Preserve false values in file and local caches. [Oskar Eichler](https://github.com/OskarEichler)
 - Forward cache clear options to the backend. [Oskar Eichler](https://github.com/OskarEichler)
 - Reset file cache size accounting after clear. [Oskar Eichler](https://github.com/OskarEichler)

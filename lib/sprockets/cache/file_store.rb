@@ -92,8 +92,8 @@ module Sprockets
         # Ensure directory exists
         FileUtils.mkdir_p File.dirname(path)
 
-        # Check if cache exists before writing
-        exists = File.exist?(path)
+        # Record the previous size before replacing the cache file
+        previous_size = safe_stat(path)&.size || 0
 
         # Serialize value
         marshaled = Marshal.dump(value)
@@ -119,8 +119,8 @@ module Sprockets
         # Write data
         PathUtils.atomic_write(path) do |f|
           f.write(raw)
-          if defined?(@size) && !exists
-            @size += f.size
+          if defined?(@size)
+            @size += f.size - previous_size
           end
         end
 
@@ -158,8 +158,7 @@ module Sprockets
       private
         # Internal: Get all cache files along with stats.
         #
-        # Returns an Array of [String filename, File::Stat] pairs sorted by
-        # mtime.
+        # Returns an Array of [String filename, File::Stat] pairs.
         def find_caches
           Dir.glob(File.join(@root, '**/*.cache')).reduce([]) { |stats, filename|
             stat = safe_stat(filename)
@@ -167,7 +166,7 @@ module Sprockets
             # dir.glob and the next stat
             stats << [filename, stat] if stat
             stats
-          }.sort_by { |_, stat| stat.mtime.to_i }
+          }
         end
 
         def size
@@ -194,7 +193,7 @@ module Sprockets
         def gc!
           start_time = Time.now
 
-          caches = find_caches
+          caches = find_caches.sort_by { |_, stat| stat.mtime.to_i }
           size = compute_size(caches)
 
           delete_caches, keep_caches = caches.partition { |filename, stat|

@@ -42,6 +42,10 @@ If you want to work on Sprockets or better understand how it works read [How Spr
 
 ## Behavior Overview
 
+Default source-map line counting avoids retaining an array of every source line.
+
+The default source-map preprocessor copies an existing map before adding line-count metadata, preserving caller-owned and frozen maps.
+
 You can interact with Sprockets primarily through directives and file extensions. This section covers how to use each of these things, and the defaults that ship with Sprockets.
 
 Since you are likely using Sprockets through another framework (such as the [Rails asset pipeline](http://guides.rubyonrails.org/asset_pipeline.html)), there will be configuration options you can toggle that will change behavior such as what directories or files get compiled. For that documentation you should see your framework's documentation.
@@ -729,4 +733,28 @@ Sprockets is released under the [MIT License](MIT-LICENSE).
 
 Asset filenames containing `?`, `[` or `]` and query values containing `&` are escaped as components, preserving existing plus, slash and percent handling.
 
+Inserting a pipeline leaves the caller path unchanged and accepts frozen paths.
+
+Index source map column offsets apply only to the first generated line of each section, while line offsets apply to all lines.
+
+Nested index source maps aggregate the decoded section source/name lists instead of requiring these fields on index containers.
+
+Source map concatenation preserves both inputs so repeated concatenation retains the same line offsets.
+
+An unterminated VLQ value raises ArgumentError instead of silently returning a partial decoded result.
+
 Environment wrappers and linked-asset enumeration forward keyword options, including deferred enumerators. Base#find_asset! additionally needs the existing correction in PR #792.
+
+Loading a cached asset expands its paths on a copy, preserving reusable cache entries across application roots.
+
+Generating a source map asset leaves the input map unchanged and recursively resolves leaf sources from nested index maps. Concatenation likewise supports nested index maps while preserving both inputs.
+
+Default source-map line counting avoids allocating every source line for ASCII-compatible encodings and retains encoding-correct behavior otherwise.
+
+Replacing file-cache entries keeps size accounting correct, and cache entries are sorted only when eviction is required. Gzip writers are closed when source conversion fails.
+
+Compressor configuration preserves caller option hashes and removes obsolete wrappers when compressors are replaced or disabled. JST processor cache keys include the configured namespace.
+
+Asset requests preserve literal plus signs, report allowed methods with 405 responses, reject representations with a zero quality value, and evaluate conditional ETag lists with the appropriate weak or strong comparison.
+
+Exact fingerprinted filenames are resolved before falling back to the logical asset name.

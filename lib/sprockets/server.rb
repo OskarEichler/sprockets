@@ -13,9 +13,11 @@ module Sprockets
 
     # :stopdoc:
     if Gem::Version.new(Rack::RELEASE) < Gem::Version.new("3")
+      ALLOW = "Allow"
       X_CASCADE = "X-Cascade"
       VARY = "Vary"
     else
+      ALLOW = "allow"
       X_CASCADE = "x-cascade"
       VARY = "vary"
     end
@@ -45,52 +47,38 @@ module Sprockets
       msg = "Served asset #{env['PATH_INFO']} -"
 
       # Extract the path from everything after the leading slash
-      full_path = Rack::Utils.unescape(env['PATH_INFO'].to_s.sub(/^\//, ''))
+      full_path = Rack::Utils.unescape_path(env['PATH_INFO'].to_s.sub(/^\//, '')).force_encoding(Encoding::UTF_8)
       path = full_path
 
-      unless path.valid_encoding?
-        return bad_request_response(env)
-      end
+      return bad_request_response(env) unless path.valid_encoding?
+      return forbidden_response(env) if forbidden_request?(path)
+
+      asset = find_asset(path)
 
       # Strip fingerprint
-      if fingerprint = path_fingerprint(path)
+      if asset.nil? && fingerprint = path_fingerprint(path)
         path = path.sub("-#{fingerprint}", '')
-      end
-
-      # URLs containing a `".."` are rejected for security reasons.
-      if forbidden_request?(path)
-        return forbidden_response(env)
+        return forbidden_response(env) if forbidden_request?(path)
+        asset = find_asset(path)
       end
 
       if fingerprint
-        if_match = fingerprint
+        if_match = asset&.etag
       elsif env['HTTP_IF_MATCH']
-        if_match = env['HTTP_IF_MATCH'][/"(\w+)"$/, 1]
+        if_match = env['HTTP_IF_MATCH']
       end
 
       if env['HTTP_IF_NONE_MATCH']
-        if_none_match = env['HTTP_IF_NONE_MATCH'][/"(\w+)"$/, 1]
-      end
-
-      # Look up the asset.
-      asset = find_asset(path)
-
-      # Fallback to looking up the asset with the full path.
-      # This will make assets that are hashed with webpack or
-      # other js bundlers work consistently between production
-      # and development pipelines.
-      if asset.nil? && (asset = find_asset(full_path))
-        if_match = asset.etag if fingerprint
-        fingerprint = asset.etag
+        if_none_match = env['HTTP_IF_NONE_MATCH']
       end
 
       if asset.nil?
         status = :not_found
       elsif fingerprint && asset.etag != fingerprint
         status = :not_found
-      elsif if_match && asset.etag != if_match
+      elsif if_match && !etag_match?(if_match, asset.etag)
         status = :precondition_failed
-      elsif if_none_match && asset.etag == if_none_match
+      elsif if_none_match && etag_match?(if_none_match, asset.etag, weak: true)
         status = :not_modified
       else
         status = :ok
@@ -102,7 +90,7 @@ module Sprockets
         ok_response(asset, env)
       when :not_modified
         logger.info "#{msg} 304 Not Modified (#{time_elapsed.call}ms)"
-        not_modified_response(env, if_none_match)
+        not_modified_response(env, asset.etag)
       when :not_found
         logger.info "#{msg} 404 Not Found (#{time_elapsed.call}ms)"
         not_found_response(env)
@@ -129,6 +117,14 @@ module Sprockets
     end
 
     private
+      def etag_match?(header, etag, weak: false)
+        header.to_s.split(',').any? do |candidate|
+          candidate = candidate.strip
+          candidate = candidate.delete_prefix('W/') if weak
+          candidate == '*' || candidate == etag || candidate == %Q("#{etag}")
+        end
+      end
+
       def forbidden_request?(path)
         # Prevent access to files elsewhere on the file system
         #
@@ -183,7 +179,7 @@ module Sprockets
       end
 
       def method_not_allowed_response
-        [ 405, { Rack::CONTENT_TYPE => "text/plain", Rack::CONTENT_LENGTH => "18" }, [ "Method Not Allowed" ] ]
+        [ 405, { Rack::CONTENT_TYPE => "text/plain", Rack::CONTENT_LENGTH => "18", ALLOW => "GET, HEAD" }, [ "Method Not Allowed" ] ]
       end
 
       def precondition_failed_response(env)
